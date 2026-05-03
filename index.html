@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Bunch For You</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box;}
+
+/* ===== GLOBAL ===== */
+body{
+margin:0;
+font-family:'Segoe UI',sans-serif;
+min-height:100vh;
+display:flex;
+align-items:center;
+justify-content:center;
+overflow:hidden;
+background:radial-gradient(circle at top,#ffe6f0,#dff6ff 60%,#f7f7ff);
+padding:2.5vw;
+}
+
+body::before,body::after{
+content:"";
+position:absolute;
+width:clamp(250px,40vw,520px);
+height:clamp(250px,40vw,520px);
+border-radius:50%;
+filter:blur(90px);
+opacity:.6;
+z-index:0;
+}
+
+body::before{background:#ffb6c1;top:-10vh;left:-10vw;}
+body::after{background:#add8e6;bottom:-10vh;right:-10vw;}
+
+/* ===== INTRO ===== */
+#intro{
+position:fixed;
+inset:0;
+display:flex;
+align-items:center;
+justify-content:center;
+background:radial-gradient(circle at top,#ffe6f0,#dff6ff 60%,#f7f7ff);
+z-index:999;
+padding:4vw;
+}
+
+.intro-card{
+text-align:center;
+padding:clamp(20px,6vw,50px);
+background:rgba(255,255,255,.7);
+backdrop-filter:blur(12px);
+border-radius:clamp(16px,3vw,25px);
+box-shadow:0 20px 60px rgba(0,0,0,.15);
+max-width:90vw;
+}
+
+.intro-card h1{
+font-size:clamp(20px,6vw,32px);
+margin-bottom:10px;
+font-family:'Caveat',cursive;
+color:#444;
+}
+
+.intro-card p{
+font-size:clamp(12px,3.5vw,14px);
+color:#666;
+margin-bottom:20px;
+}
+
+.intro-card button{
+padding:clamp(10px,3vw,14px) clamp(20px,6vw,30px);
+border:none;
+border-radius:999px;
+cursor:pointer;
+font-size:clamp(13px,3.5vw,15px);
+background:linear-gradient(135deg,#ffb6c1,#add8e6);
+box-shadow:0 10px 20px rgba(0,0,0,.15);
+}
+
+/* ===== MAIN CONTAINER ===== */
+.container{
+position:relative;
+z-index:1;
+width:min(1100px,95vw);
+padding:clamp(15px,4vw,30px);
+border-radius:clamp(16px,3vw,25px);
+background:rgba(255,255,255,.65);
+backdrop-filter:blur(14px);
+box-shadow:0 20px 60px rgba(0,0,0,.12);
+text-align:center;
+display:none;
+}
+
+h1{
+font-size:clamp(18px,4.5vw,26px);
+margin:0;
+color:#444;
+}
+
+p{
+font-size:clamp(12px,3.5vw,14px);
+color:#666;
+margin-top:10px;
+}
+
+/* ===== GARDEN ===== */
+.garden{
+margin-top:clamp(15px,4vw,25px);
+display:grid;
+grid-template-columns:repeat(auto-fit, minmax(clamp(90px,20vw,140px), 1fr));
+gap:clamp(10px,3vw,14px);
+justify-items:center;
+}
+
+/* ===== FLOWER ===== */
+.flower{
+background:rgba(255,255,255,.75);
+padding:clamp(10px,3vw,18px);
+border-radius:clamp(12px,3vw,18px);
+cursor:pointer;
+transition:.3s;
+box-shadow:0 10px 25px rgba(0,0,0,.08);
+width:100%;
+max-width:160px;
+}
+
+.flower:hover{
+transform:translateY(-6px) scale(1.02);
+box-shadow:0 18px 40px rgba(0,0,0,.15);
+}
+
+.icon{
+width:clamp(45px,14vw,80px);
+height:clamp(45px,14vw,80px);
+border-radius:16px;
+object-fit:cover;
+box-shadow:0 10px 20px rgba(0,0,0,.15);
+}
+
+.name{
+margin-top:10px;
+font-weight:600;
+font-size:clamp(11px,3.2vw,14px);
+color:#333;
+}
+
+/* ===== MODAL ===== */
+.modal{
+display:none;
+position:fixed;
+inset:0;
+background:rgba(0,0,0,.55);
+align-items:center;
+justify-content:center;
+z-index:10;
+padding:4vw;
+}
+
+.letter-wrap{
+position:relative;
+width:100%;
+max-width:clamp(280px,90vw,520px);
+}
+
+/* paper effect */
+.letter-wrap::before,
+.letter-wrap::after{
+content:"";
+position:absolute;
+inset:0;
+border-radius:16px;
+background:#fffaf3;
+box-shadow:0 20px 40px rgba(0,0,0,.15);
+z-index:-1;
+}
+
+.letter-wrap::before{transform:rotate(-2deg) translate(-4px,4px);opacity:.5;}
+.letter-wrap::after{transform:rotate(2deg) translate(4px,8px);opacity:.35;}
+
+/* ===== LETTER (FIXED CORE ISSUE HERE) ===== */
+.letter{
+position:relative;
+width:100%;
+max-height:85vh;
+overflow-y:auto;
+padding:clamp(14px,4vw,26px);
+border-radius:16px;
+background:#fffdf7; /* IMPORTANT: neutral base so colors don’t disappear */
+box-shadow:0 30px 80px rgba(0,0,0,.25);
+animation:pop .25s ease;
+transition:background 0.4s ease;
+}
+
+/* ===== THEME COLORS (NOW ALWAYS WORK) ===== */
+.letter.lavender{background:linear-gradient(145deg,#f3e8ff,#e9ddff);}
+.letter.carnation{background:linear-gradient(145deg,#ffe3ec,#ffd1dc);}
+.letter.chrysanthemum{background:linear-gradient(145deg,#fff0e6,#ffe0cc);}
+.letter.ivy{background:linear-gradient(145deg,#e8fff1,#d2f5dd);}
+.letter.orchid{background:linear-gradient(145deg,#f7e6ff,#ead1ff);}
+.letter.sunflower{background:linear-gradient(145deg,#fff9d6,#fff1a8);}
+.letter.azalea{background:linear-gradient(145deg,#ffe6f2,#ffc2dd);}
+.letter.wisteria{background:linear-gradient(145deg,#ece6ff,#ddd2ff);}
+.letter.magnolia{background:linear-gradient(145deg,#fffdf7,#f3efe6);}
+.letter.lotus{background:linear-gradient(145deg,#ffeaf3,#ffd6e8);}
+
+/* TEXT */
+.title{
+font-size:clamp(16px,4.5vw,24px);
+margin-bottom:10px;
+}
+
+.meaning{
+font-size:clamp(11px,3.2vw,13px);
+color:#555;
+font-style:italic;
+margin-bottom:10px;
+line-height:1.5;
+}
+
+.message{
+font-size:clamp(13px,3.8vw,16px);
+line-height:1.7;
+white-space:pre-wrap;
+text-align:justify;
+text-justify:inter-word;
+}
+#audio-title{
+margin-top:15px;
+font-size:clamp(12px,3.5vw,14px);
+color:#555;
+font-style:italic;
+}
+
+audio{
+width:100%;
+margin-top:10px;
+}
+
+.close{
+margin-top:14px;
+font-size:13px;
+color:#777;
+text-align:right;
+cursor:pointer;
+}
+
+/* ===== ANIMATION ===== */
+@keyframes pop{
+from{transform:scale(.88);opacity:0;}
+to{transform:scale(1);opacity:1;}
+}
+</style>
+</head>
+
+<body>
+
+<!-- INTRO -->
+<div id="intro">
+<div class="intro-card">
+<h1>My Special Bouquet</h1>
+<p>Hi there, my love! I have a little gift for you.</p>
+<button onclick="enterGarden()">Open</button>
+</div>
+</div>
+
+<!-- MAIN -->
+<div class="container" id="main">
+
+<h1>My Garden of Flowers For You, My Love ❤️</h1>
+<p>Click a flower, and let each one open a little letter just for you—like a quiet reminder, a soft message, or something your heart might need to hear today.</p>
+
+<div class="garden">
+<div class="flower" onclick="openFlower('lavender')"><img class="icon" src="images/lavender.jpg"><div class="name">Lavender</div></div>
+<div class="flower" onclick="openFlower('carnation')"><img class="icon" src="images/carnation.jpg"><div class="name">Carnation</div></div>
+<div class="flower" onclick="openFlower('chrysanthemum')"><img class="icon" src="images/chrysanthemum.jpg"><div class="name">Chrysanthemum</div></div>
+<div class="flower" onclick="openFlower('ivy')"><img class="icon" src="images/ivy.jpg"><div class="name">Ivy</div></div>
+<div class="flower" onclick="openFlower('orchid')"><img class="icon" src="images/orchid.jpg"><div class="name">Orchid</div></div>
+
+<div class="flower" onclick="openFlower('sunflower')"><img class="icon" src="images/sunflower.jpg"><div class="name">Sunflower</div></div>
+<div class="flower" onclick="openFlower('azalea')"><img class="icon" src="images/azalea.jpg"><div class="name">Azalea</div></div>
+<div class="flower" onclick="openFlower('wisteria')"><img class="icon" src="images/wisteria.jpg"><div class="name">Wisteria</div></div>
+<div class="flower" onclick="openFlower('magnolia')"><img class="icon" src="images/magnolia.jpg"><div class="name">Magnolia</div></div>
+<div class="flower" onclick="openFlower('lotus')"><img class="icon" src="images/lotus.jpg"><div class="name">Lotus</div></div>
+</div>
+</div>
+
+<!-- MODAL -->
+<div class="modal" id="modal" onclick="closeModal()">
+<div class="letter-wrap">
+<div class="letter" id="letter" onclick="event.stopPropagation()">
+
+<div class="title" id="m-title"></div>
+<div class="meaning" id="m-meaning"></div>
+<div class="message" id="m-message"></div>
+
+<div id="audio-title">My song dedicated for you 💜</div>
+<audio id="m-audio" controls></audio>
+
+<div class="close" onclick="closeModal()">close</div>
+
+</div>
+</div>
+</div>
+
+<script>
+function enterGarden(){
+document.getElementById("intro").style.display="none";
+document.getElementById("main").style.display="block";
+}
+
+
+const data={
+lavender:{
+title:"Lavender",
+meaning:"Hey, breathe. You’ve made it through so much already, and you’re still here.",
+message:"I know things have been really heavy for you lately, and even if it feels like you’re just barely getting through each day, I need you to know that you’re still here and that alone matters more than you realize. Hindi mo kailangan maging malakas palagi, lovey, or pretend that you’re okay when you know for yourself that you’re not totally. Despite of that - keep going, hindi dahil things around are making you to but do it for yourself, for your dreams, and for those that you want to achieve in time.",
+audio:"audios/fight_song.mp3"
+},
+carnation:{
+title:"Carnation",
+meaning:"You show up for others, even when you’re tired—and that means a lot more than you think.",
+message:"You may not share it all the time sa akin but I know you help others with the best that you can and with everything that you can possibly give within your limits. Especially with those volunteering and programs that you’ve joined, that means so much already for those children and genuine people you have interacted to. But I need you to remember this, my love — you also matter, and you deserve the same intensity of love, care, and patience you give so freely. Don’t forget to choose yourself sometimes too, because you are just as important as anyone you try to help ❤️.",
+audio:"audios/count_on_me.mp3"
+},
+chrysanthemum:{
+title:"Chrysanthemum",
+meaning:"You’re doing better than you think, even if no one tells you that enough.",
+message:"We both know this, my love – you are more amazing than you think. Yes, may times na you feel low, you feel like you want to isolate, and you feel like everything just keeps piling up. But what usually happens after that? Nalalagpasan mo diba? You always face those challenges head on and make sure that you go out stronger than ever. And for that, I want you to know that I’m really proud of you for not giving up, even when it’s hard, even when you doubt yourself sometimes. Keep believing in yourself every day, because you are becoming stronger than you think. Fighting 🤗!",
+audio:"audios/titanium.mp3"
+},
+ivy:{
+title:"Ivy",
+meaning:"Keep going—you’re growing in ways you can’t even see yet.",
+message:"You may not notice it yet, but you are growing every single day, even in silence, even with every day struggles, and even when it feels like nothing is happening. You are progressing, lovey, and you are doing better than before. Sino ba yang mga problema para pigilan ka sa paghakbang ng pasulong. Sino ba yang mga pagsubok para hilahin ka pababa, diba? Hold your head high and walk over those obstacles like a stepping stone. Ikaw yan eh, my strong and resilient woman 💖.",
+audio:"audios/the_climb.mp3"
+},
+orchid:{
+title:"Orchid",
+meaning:"You don’t have to be like anyone else—you’re already enough as you are.",
+message:"You don’t need to force yourself to fit into anything or anyone’s expectations. Your pace, your timing, your way of handling things—it’s all valid. Even if you feel uncertain about yourself, you are enough, and you always have been. Huwag mong hayaan na diktahan ka ng mga negative thoughts mo o ang mga sinasabi ng mga taong nakapaligid sayo. You are the one that matters and not them, remember that, my love ❤️",
+audio:"audios/who_says.mp3"
+},
+sunflower:{
+title:"Sunflower",
+meaning:"Even on low days, you still try to face the light—that matters a lot.",
+message:"Even on days when everything feels heavy, you still try to find something to hold onto, and that is not small, that is you doing your best. Kahit hindi mo napapansin, you are choosing that light in your own way. Please don’t stop believing that things will get better lovey, because they will, slowly but surely.",
+audio:"audios/liwanag_sa_dilim.mp3"
+},
+azalea:{
+title:"Azalea",
+meaning:"You don’t have to be strong all the time—it's okay to rest and pause.",
+message:"You don’t always have to be strong, you don’t always have to explain yourself, and you don’t always have to push through. Hindi mo kailangan pilitin sarili mo lagi. Minsan, okay lang mag-stop muna, huminga, at hayaan lang yung sarili mo magpahinga. It wouldn’t make you any less worthy, that is just you pausing and collecting back your strength. Just as how we similarly tell each other – it’s okay to feel those vulnerabilities, cause that’s the way we’ll be able to grow and stand up every time we trip down, right?",
+audio:"audios/skyscraper.mp3"
+},
+wisteria:{
+title:"Wisteria",
+meaning:"You’re not falling behind—you’re just growing into a new version of yourself at your own pace.",
+message:"You’re not falling behind, kahit minsan feeling mo ganun. You’re just quietly growing into a new version of yourself at your own pace, step by step, even on days na hindi mo ramdam yung progress. And I know it can feel slow, confusing, or even frustrating sometimes, pero that doesn’t mean it’s going down bad na, it’s just part of the process. We always have to face difficulties first before we see the fruits of our labor, loveyyy",
+audio:"audios/unwritten.mp3"
+},
+magnolia:{
+title:"Magnolia",
+meaning:"Even when everything feels heavy, you’re still holding yourself together.",
+message:"Kahit na life feels overwhelming at uncertain minsan, kahit parang ang daming hindi mo alam or hindi mo ma-control, you’re still here, still holding yourself together in ways you don’t even notice. There might be times na you feel like you can’t go on another step, pero hindi mo napapansin na every day, you’re still choosing to continue, am I not right, my love?. And please remember, hindi ka mahina for struggling. It is just you being human and accepting all your flaws that you have within you ❤️.",
+audio:"audios/this_is_me.mp3"
+},
+lotus:{
+title:"Lotus",
+meaning:"You’ve already survived things you once thought would break you.",
+message:"You’ve already gone through experiences that could have broken you emotionally, that could’ve made you stop believing in yourself or in anything good—but you didn’t end there. And here you are, still trying, still going, still becoming, and that is not something small. That is you being a better version than previously. Kasi kahit marami kang dinadala, you are still allowing yourself to grow, to heal, and to become someone who you can be proud of 🥰.",
+audio:"audios/hawak_kamay.mp3"
+}
+};
+
+function openFlower(k){
+const f=data[k];
+
+const letter=document.getElementById("letter");
+letter.className="letter "+k;
+
+document.getElementById("m-title").innerText=f.title;
+document.getElementById("m-meaning").innerText=f.meaning;
+document.getElementById("m-message").innerText=f.message;
+
+const audio=document.getElementById("m-audio");
+audio.src=f.audio;
+audio.load();
+
+document.getElementById("modal").style.display="flex";
+document.body.style.overflow="hidden";
+}
+
+function closeModal(){
+const audio=document.getElementById("m-audio");
+audio.pause();
+audio.currentTime=0;
+
+document.getElementById("modal").style.display="none";
+document.body.style.overflow="auto";
+}
+</script>
+
+</body>
+</html>
